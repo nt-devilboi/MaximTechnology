@@ -1,6 +1,6 @@
 using System.Drawing;
 using MaximTechnology.Dto;
-using MaximTechnology.Strategies;
+using MaximTechnology.Strategies.Common;
 using Vostok.Logging.Abstractions;
 
 namespace MaximTechnology;

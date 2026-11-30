@@ -1,6 +1,6 @@
 using MaximTechnology.Entity;
 
-namespace MaximTechnology.Strategies;
+namespace MaximTechnology.Strategies.Common;
 
 public class NearestDrivers(int count)
 {

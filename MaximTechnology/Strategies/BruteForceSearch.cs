@@ -1,4 +1,6 @@
 using MaximTechnology.Entity;
+using MaximTechnology.Interfaces;
+using MaximTechnology.Strategies.Common;
 
 namespace MaximTechnology.Strategies;
 

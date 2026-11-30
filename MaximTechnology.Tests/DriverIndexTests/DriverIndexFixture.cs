@@ -1,5 +1,7 @@
 using MaximTechnology.Entity;
+using MaximTechnology.Interfaces;
 using MaximTechnology.Strategies;
+using MaximTechnology.Strategies.Common;
 
 namespace MaximTechnology.Tests.DriverIndexTests;
 

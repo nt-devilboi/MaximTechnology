@@ -1,6 +1,6 @@
 using MaximTechnology.Dto;
 using MaximTechnology.Entity;
-using MaximTechnology.Strategies;
+using MaximTechnology.Strategies.Common;
 using Vostok.Logging.Abstractions;
 
 namespace MaximTechnology;

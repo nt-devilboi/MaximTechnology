@@ -1,5 +1,5 @@
 using MaximTechnology.Entity;
-using MaximTechnology.Strategies;
+using MaximTechnology.Strategies.Common;
 using Microsoft.OpenApi.Models;
 
 namespace MaximTechnology.Web.Extensions;

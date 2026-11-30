@@ -1,6 +1,7 @@
 using MaximTechnology.Entity;
+using MaximTechnology.Strategies.Common;
 
-namespace MaximTechnology.Strategies;
+namespace MaximTechnology.Interfaces;
 
 public interface INearestSearch
 {

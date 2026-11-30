@@ -1,4 +1,6 @@
-namespace MaximTechnology.Strategies;
+using MaximTechnology.Interfaces;
+
+namespace MaximTechnology.Strategies.Common;
 
 internal static class NearestSearchFactory
 {
