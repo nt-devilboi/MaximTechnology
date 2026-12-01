@@ -4,9 +4,9 @@ using MaximTechnology.Strategies.Common;
 
 namespace MaximTechnology.Strategies;
 
-public class RingSearch : INearestSearch
+public class RingSearch(DriverIndex index) : INearestSearch
 {
-    public List<Driver> Find(DriverIndex index, OrderLocation orderLocation, int count)
+    public List<Driver> Find(OrderLocation orderLocation, int count)
     {
         var n = index.Map.X;
         var m = index.Map.Y;
@@ -16,11 +16,16 @@ public class RingSearch : INearestSearch
 
         var nearest = new NearestDrivers(count);
 
-        // любая клетка кольца r не ближе r шагов, поэтому как набрали count, досматриваем кольца, пока r меньше самого дальнего из них
-        for (var r = 0; r <= maxRadius && r < nearest.Bound; r++)
-            VisitRing(r);
+        return index.Read(Search);
 
-        return nearest.ToList();
+        List<Driver> Search()
+        {
+            // любая клетка кольца r не ближе r шагов, поэтому как набрали count, досматриваем кольца, пока r меньше самого дальнего из них
+            for (var r = 0; r <= maxRadius && r < nearest.Bound; r++)
+                VisitRing(r);
+
+            return nearest.ToList();
+        }
 
         void VisitRing(int r)
         {

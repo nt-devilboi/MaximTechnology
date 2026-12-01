@@ -13,8 +13,8 @@ public abstract class DriverIndexFixture
     {
         return
         [
-            Search(new BruteForceSearch(), nameof(BruteForceSearch)),
-            Search(new RingSearch(), nameof(RingSearch))
+            Search(index => new BruteForceSearch(index), nameof(BruteForceSearch)),
+            Search(index => new RingSearch(index), nameof(RingSearch))
         ];
     }
 
@@ -36,8 +36,8 @@ public abstract class DriverIndexFixture
         return index;
     }
 
-    private static TestFixtureData Search(INearestSearch search, string name)
+    private static TestFixtureData Search(Func<DriverIndex, INearestSearch> createSearch, string name)
     {
-        return new TestFixtureData(search).SetArgDisplayNames(name);
+        return new TestFixtureData(createSearch).SetArgDisplayNames(name);
     }
 }

@@ -5,5 +5,5 @@ namespace MaximTechnology.Interfaces;
 
 public interface INearestSearch
 {
-    List<Driver> Find(DriverIndex index, OrderLocation orderLocation, int count = DriverIndex.NearestCount);
+    List<Driver> Find(OrderLocation orderLocation, int count = DriverIndex.NearestCount);
 }

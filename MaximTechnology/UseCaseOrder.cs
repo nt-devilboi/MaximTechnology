@@ -5,7 +5,7 @@ using Vostok.Logging.Abstractions;
 
 namespace MaximTechnology;
 
-public class UseCaseOrder(Map map, DriverIndex driverIndex, RandomNumber randomNumber, ILog log)
+public class UseCaseOrder(Map map, NearestSearchFactory searchFactory, RandomNumber randomNumber, ILog log)
 {
     private readonly ILog log = log.ForContext(nameof(UseCaseOrder));
 
@@ -20,7 +20,7 @@ public class UseCaseOrder(Map map, DriverIndex driverIndex, RandomNumber randomN
                 return new DriverLocationResult(Reasons: "Координаты некорректны");
             }
 
-            var drivers = driverIndex.FindNearest(location);
+            var drivers = searchFactory.Get().Find(location);
 
             if (drivers.Count == 0) return new DriverLocationResult();
 

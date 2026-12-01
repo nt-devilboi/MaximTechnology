@@ -19,6 +19,17 @@ public class DriverIndex(Map map)
 
     internal Map Map { get; } = map;
 
+    internal int Count
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return _drivers.Count;
+            }
+        }
+    }
+
     internal Dictionary<Guid, Driver>.ValueCollection Drivers => _drivers.Values;
 
 
@@ -54,17 +65,12 @@ public class DriverIndex(Map map)
         }
     }
 
-    public List<Driver> FindNearest(OrderLocation order, int count = NearestCount)
+    // стратегии читают Drivers и DriverAt напрямую, поэтому весь поиск должен идти под тем же локом, что Upsert/Remove
+    internal List<Driver> Read(Func<List<Driver>> read)
     {
         lock (_lock)
         {
-            return NearestSearchFactory.Get(ChooseSearch()).Find(this, order, count);
-        }
-
-        SearchKind ChooseSearch()
-        {
-            long driverCount = _drivers.Count;
-            return driverCount * driverCount < (long)Map.X * Map.Y ? SearchKind.BruteForce : SearchKind.Ring;
+            return read();
         }
     }
 

@@ -2,16 +2,24 @@ using MaximTechnology.Interfaces;
 
 namespace MaximTechnology.Strategies.Common;
 
-internal static class NearestSearchFactory
+public class NearestSearchFactory(DriverIndex driverIndex)
 {
-    private static readonly Dictionary<SearchKind, INearestSearch> Searches = new()
+    private readonly Dictionary<SearchKind, INearestSearch> _searches = new()
     {
-        [SearchKind.BruteForce] = new BruteForceSearch(),
-        [SearchKind.Ring] = new RingSearch()
+        [SearchKind.BruteForce] = new BruteForceSearch(driverIndex),
+        [SearchKind.Ring] = new RingSearch(driverIndex)
     };
 
-    public static INearestSearch Get(SearchKind kind)
+    public INearestSearch Get()
     {
-        return Searches[kind];
+        return _searches[ChooseSearch()];
+
+        SearchKind ChooseSearch()
+        {
+            long driverCount = driverIndex.Count;
+            return driverCount * driverCount < (long)driverIndex.Map.X * driverIndex.Map.Y
+                ? SearchKind.BruteForce
+                : SearchKind.Ring;
+        }
     }
 }

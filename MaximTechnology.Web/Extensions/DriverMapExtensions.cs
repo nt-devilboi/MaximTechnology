@@ -31,6 +31,7 @@ public static class DriverMapExtensions
 
         services.AddSingleton(map);
         services.AddSingleton<DriverIndex>(driverIndex);
+        services.AddSingleton<NearestSearchFactory>();
         services.AddHttpClient<RandomNumber>();
         services.AddScoped<UseCaseOrder>();
         services.AddScoped<UseCaseDriver>();

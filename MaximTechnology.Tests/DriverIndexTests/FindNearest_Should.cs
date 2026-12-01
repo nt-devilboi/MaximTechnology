@@ -1,21 +1,20 @@
 using MaximTechnology.Entity;
 using MaximTechnology.Interfaces;
-using MaximTechnology.Strategies;
 using MaximTechnology.Strategies.Common;
 
 namespace MaximTechnology.Tests.DriverIndexTests;
 
 [TestFixtureSource(typeof(DriverIndexFixture), nameof(Searches))]
-public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
+public class FindNearest_Should(Func<DriverIndex, INearestSearch> createSearch) : DriverIndexFixture
 {
     [Test]
     public void FindNearest_MoreDriversThanCount_ReturnsFiveNearestSortedByDistance()
     {
         List<Driver> nearest = [NewDriver(5, 5), NewDriver(5, 6), NewDriver(7, 5), NewDriver(5, 8), NewDriver(7, 7)];
         List<Driver> far = [NewDriver(0, 0), NewDriver(9, 9), NewDriver(0, 9), NewDriver(9, 0)];
-        var sut = CreateIndex([..far, ..nearest]);
+        var sut = createSearch(CreateIndex([..far, ..nearest]));
 
-        var result = search.Find(sut, new OrderLocation(5, 5));
+        var result = sut.Find(new OrderLocation(5, 5));
 
         Assert.That(result, Is.EqualTo(nearest));
     }
@@ -28,26 +27,27 @@ public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
         var map = new Map { X = 60, Y = 40 };
         var random = new Random(seed);
         var ids = Enumerable.Range(0, 300).Select(_ => Guid.NewGuid()).ToArray();
-        var sut = CreateIndex(map, []);
+        var index = CreateIndex(map, []);
+        var sut = createSearch(index);
         var expected = new Dictionary<Guid, Driver>();
         for (var step = 0; step < 3000; step++)
         {
             var id = ids[random.Next(ids.Length)];
             if (random.Next(3) == 0)
             {
-                if (sut.Remove(id)) expected.Remove(id);
+                if (index.Remove(id)) expected.Remove(id);
                 continue;
             }
 
             var driver = new Driver(id, random.Next(map.X), random.Next(map.Y));
-            if (sut.Upsert(driver) != State.Block) expected[id] = driver;
+            if (index.Upsert(driver) != State.Block) expected[id] = driver;
         }
 
         for (var i = 0; i < 30; i++)
         {
             var order = new OrderLocation(random.Next(map.X), random.Next(map.Y));
 
-            var result = search.Find(sut, order);
+            var result = sut.Find(order);
 
             var expectedDistances = expected.Values.Select(d => Steps(d, order)).OrderBy(d => d)
                 .Take(DriverIndex.NearestCount);
@@ -60,9 +60,9 @@ public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
     [Test]
     public void FindNearest_NoDrivers_ReturnsEmpty()
     {
-        var sut = CreateIndex();
+        var sut = createSearch(CreateIndex());
 
-        var result = search.Find(sut, new OrderLocation(5, 5));
+        var result = sut.Find(new OrderLocation(5, 5));
 
         Assert.That(result, Is.Empty);
     }
@@ -73,9 +73,9 @@ public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
         var first = NewDriver(5, 6);
         var second = NewDriver(7, 5);
         var third = NewDriver(0, 0);
-        var sut = CreateIndex(third, first, second);
+        var sut = createSearch(CreateIndex(third, first, second));
 
-        var result = search.Find(sut, new OrderLocation(5, 5));
+        var result = sut.Find(new OrderLocation(5, 5));
 
         Assert.That(result, Is.EqualTo(new[] { first, second, third }));
     }
@@ -84,9 +84,9 @@ public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
     public void FindNearest_OnlyDriverInOppositeCorner_ReturnsIt()
     {
         var driver = NewDriver(9, 0);
-        var sut = CreateIndex(driver);
+        var sut = createSearch(CreateIndex(driver));
 
-        var result = search.Find(sut, new OrderLocation(0, 9));
+        var result = sut.Find(new OrderLocation(0, 9));
 
         Assert.That(result, Is.EqualTo(new[] { driver }));
     }
@@ -95,9 +95,9 @@ public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
     public void FindNearest_DriverOnOrderCell_ReturnsItFirst()
     {
         var onOrderCell = NewDriver(3, 4);
-        var sut = CreateIndex(NewDriver(3, 5), onOrderCell, NewDriver(2, 4));
+        var sut = createSearch(CreateIndex(NewDriver(3, 5), onOrderCell, NewDriver(2, 4)));
 
-        var result = search.Find(sut, new OrderLocation(3, 4));
+        var result = sut.Find(new OrderLocation(3, 4));
 
         Assert.That(result[0], Is.EqualTo(onOrderCell));
     }
@@ -107,9 +107,9 @@ public class FindNearest_Should(INearestSearch search) : DriverIndexFixture
     {
         List<Driver> closer = [NewDriver(5, 5), NewDriver(5, 6), NewDriver(6, 5)];
         List<Driver> tied = [NewDriver(5, 7), NewDriver(7, 5), NewDriver(3, 5), NewDriver(6, 6)];
-        var sut = CreateIndex([NewDriver(0, 0), ..tied, ..closer, NewDriver(9, 9)]);
+        var sut = createSearch(CreateIndex([NewDriver(0, 0), ..tied, ..closer, NewDriver(9, 9)]));
 
-        var result = search.Find(sut, new OrderLocation(5, 5));
+        var result = sut.Find(new OrderLocation(5, 5));
 
         Assert.That(result, Has.Count.EqualTo(DriverIndex.NearestCount));
         Assert.That(result.Take(closer.Count), Is.EquivalentTo(closer));
